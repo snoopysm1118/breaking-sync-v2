@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 import json
 import os
 import re
-from urllib.parse import quote
+from urllib.parse import urlencode
 import xml.etree.ElementTree as ET
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
@@ -49,9 +49,15 @@ def fetch_events():
 
   for region, queries in TARGET_REGIONS.items():
     for q in queries:
-      url = f"https://google.com{quote(q)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+      params = urlencode(
+          {"q": q, "hl": "zh-TW", "gl": "TW", "ceid": "TW:zh-Hant"}
+      )
+      base = "https://google.com"
+      full_url = base + "?" + params
       try:
-        res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
+        res = requests.get(
+            full_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10
+        )
         root = ET.fromstring(res.text)
         items = root.findall(".//item")[:4]
         for item in items:
